@@ -1,0 +1,5 @@
+version: "0.1.0"
+inputs: {exposure: continuous, outcome: continuous, covariates: true, mediator: true}
+outputs: [effect, se, statistic, p]
+allowed_combinations:
+  - {}

@@ -1,0 +1,5 @@
+variable,description,type,n_nonmissing
+cogn_global,Global cognition score,numeric,100
+amyloid,Overall amyloid level,numeric,90
+tangles,Tau tangle density,numeric,90
+dx,Clinical diagnosis at last visit,factor,120

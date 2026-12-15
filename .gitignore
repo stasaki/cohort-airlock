@@ -1,0 +1,26 @@
+# OS / editor
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Real data and logs must never be committed
+/data/
+/logs/
+*.jsonl
+sample_ids.txt
+pseudo_ids/
+
+# Local environment
+.env
+
+# Site settings (copy config/site.env.example to config/site.env)
+config/site.env
+
+# Unreviewed local development work
+/method-drafts/
+/method-audits/

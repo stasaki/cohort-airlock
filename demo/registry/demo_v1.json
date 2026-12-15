@@ -1,0 +1,522 @@
+{
+  "cohort": {
+    "id": "demo",
+    "label": "Demo cohort (synthetic)",
+    "registry_version": "v1"
+  },
+  "sources": {
+    "people": {
+      "label": "Participants",
+      "file": "people.rds",
+      "key": "participant_id",
+      "grain": "person"
+    },
+    "visits": {
+      "label": "Yearly visits",
+      "file": "visits.rds",
+      "key": "participant_id",
+      "grain": "visit",
+      "time": "years_since_entry"
+    }
+  },
+  "base_population": {
+    "label": "North and South",
+    "filter": [
+      {
+        "column": "site",
+        "in": [
+          "North",
+          "South"
+        ]
+      }
+    ]
+  },
+  "populations": {
+    "all": {
+      "label": "North and South",
+      "filter": []
+    },
+    "north": {
+      "label": "North only",
+      "filter": [
+        {
+          "column": "site",
+          "in": [
+            "North"
+          ]
+        }
+      ]
+    },
+    "south": {
+      "label": "South only",
+      "filter": [
+        {
+          "column": "site",
+          "in": [
+            "South"
+          ]
+        }
+      ]
+    }
+  },
+  "population_template": "{label}, model complete cases",
+  "variables": {
+    "e4": {
+      "label": "APOE e4 carrier",
+      "roles": [
+        "exposure",
+        "covariate"
+      ],
+      "type": "binary",
+      "contrast": "carrier minus noncarrier",
+      "derivation": {
+        "kind": "map",
+        "source": "people",
+        "column": "apoe",
+        "levels": [
+          "e2/e2",
+          "e2/e3",
+          "e2/e4",
+          "e3/e3",
+          "e3/e4",
+          "e4/e4"
+        ],
+        "map": {
+          "e2/e2": 0,
+          "e2/e3": 0,
+          "e2/e4": 1,
+          "e3/e3": 0,
+          "e3/e4": 1,
+          "e4/e4": 1
+        }
+      }
+    },
+    "sex": {
+      "label": "Sex",
+      "roles": [
+        "exposure",
+        "covariate"
+      ],
+      "type": "binary",
+      "contrast": "M minus F",
+      "derivation": {
+        "kind": "binary_levels",
+        "source": "people",
+        "column": "sex",
+        "levels": [
+          "F",
+          "M"
+        ]
+      }
+    },
+    "years_school": {
+      "label": "Years of schooling",
+      "roles": [
+        "exposure"
+      ],
+      "type": "continuous",
+      "contrast": "per year",
+      "derivation": {
+        "kind": "numeric",
+        "source": "people",
+        "column": "years_school"
+      }
+    },
+    "anxiety_score": {
+      "label": "Anxiety score",
+      "roles": [
+        "exposure"
+      ],
+      "type": "continuous",
+      "contrast": "per point",
+      "derivation": {
+        "kind": "numeric",
+        "source": "people",
+        "column": "anxiety_score"
+      }
+    },
+    "sleep_hours": {
+      "label": "Usual sleep (hours per night)",
+      "roles": [
+        "exposure"
+      ],
+      "type": "continuous",
+      "contrast": "per hour",
+      "derivation": {
+        "kind": "numeric",
+        "source": "people",
+        "column": "sleep_hours"
+      }
+    },
+    "activity_score": {
+      "label": "Physical activity score",
+      "roles": [
+        "exposure"
+      ],
+      "type": "continuous",
+      "contrast": "per point",
+      "derivation": {
+        "kind": "numeric",
+        "source": "people",
+        "column": "activity_score"
+      }
+    },
+    "bmi": {
+      "label": "Body mass index",
+      "roles": [
+        "exposure"
+      ],
+      "type": "continuous",
+      "contrast": "per kg/m2",
+      "derivation": {
+        "kind": "numeric",
+        "source": "people",
+        "column": "bmi"
+      }
+    },
+    "systolic_bp": {
+      "label": "Systolic blood pressure",
+      "roles": [
+        "exposure"
+      ],
+      "type": "continuous",
+      "contrast": "per mmHg",
+      "derivation": {
+        "kind": "numeric",
+        "source": "people",
+        "column": "systolic_bp"
+      }
+    },
+    "diabetes": {
+      "label": "Diabetes",
+      "roles": [
+        "exposure"
+      ],
+      "type": "binary",
+      "contrast": "yes minus no",
+      "derivation": {
+        "kind": "binary_levels",
+        "source": "people",
+        "column": "diabetes",
+        "levels": [
+          "no",
+          "yes"
+        ]
+      }
+    },
+    "smoking": {
+      "label": "Ever smoked",
+      "roles": [
+        "exposure"
+      ],
+      "type": "binary",
+      "contrast": "yes minus no",
+      "derivation": {
+        "kind": "binary_levels",
+        "source": "people",
+        "column": "smoking",
+        "levels": [
+          "no",
+          "yes"
+        ]
+      }
+    },
+    "depression_score": {
+      "label": "Depressive symptoms (count)",
+      "roles": [
+        "exposure"
+      ],
+      "type": "continuous",
+      "contrast": "per symptom",
+      "derivation": {
+        "kind": "numeric",
+        "source": "people",
+        "column": "depression_score"
+      }
+    },
+    "hearing_loss": {
+      "label": "Hearing loss",
+      "roles": [
+        "exposure"
+      ],
+      "type": "binary",
+      "contrast": "yes minus no",
+      "derivation": {
+        "kind": "binary_levels",
+        "source": "people",
+        "column": "hearing_loss",
+        "levels": [
+          "no",
+          "yes"
+        ]
+      }
+    },
+    "age_entry": {
+      "label": "Age at entry",
+      "roles": [
+        "covariate"
+      ],
+      "type": "continuous",
+      "derivation": {
+        "kind": "numeric",
+        "source": "people",
+        "column": "age_entry"
+      }
+    },
+    "age_at_death": {
+      "label": "Age at death",
+      "roles": [
+        "covariate"
+      ],
+      "type": "continuous",
+      "derivation": {
+        "kind": "numeric",
+        "source": "people",
+        "column": "age_at_death"
+      }
+    },
+    "site": {
+      "label": "Site",
+      "roles": [
+        "covariate"
+      ],
+      "type": "categorical",
+      "derivation": {
+        "kind": "factor",
+        "source": "people",
+        "column": "site",
+        "levels": [
+          "North",
+          "South"
+        ],
+        "drop_if_single_level": true
+      }
+    },
+    "plaque_density": {
+      "label": "Plaque density (autopsy)",
+      "roles": [
+        "outcome"
+      ],
+      "type": "continuous",
+      "derivation": {
+        "kind": "numeric",
+        "source": "people",
+        "column": "plaque_density"
+      }
+    },
+    "tangle_density": {
+      "label": "Tangle density (autopsy)",
+      "roles": [
+        "outcome"
+      ],
+      "type": "continuous",
+      "derivation": {
+        "kind": "numeric",
+        "source": "people",
+        "column": "tangle_density"
+      }
+    },
+    "infarct": {
+      "label": "Brain infarct (autopsy)",
+      "roles": [
+        "outcome"
+      ],
+      "type": "binary",
+      "derivation": {
+        "kind": "binary_levels",
+        "source": "people",
+        "column": "infarct",
+        "levels": [
+          "no",
+          "yes"
+        ]
+      }
+    },
+    "vessel_grade": {
+      "label": "Small vessel disease grade (autopsy)",
+      "roles": [
+        "outcome"
+      ],
+      "type": "ordinal",
+      "derivation": {
+        "kind": "ordinal",
+        "source": "people",
+        "column": "vessel_grade",
+        "levels": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      }
+    },
+    "memory_slope": {
+      "label": "Annual change in memory z-score",
+      "roles": [
+        "outcome"
+      ],
+      "type": "continuous",
+      "derivation": {
+        "kind": "slope",
+        "source": "visits",
+        "value": "memory_z",
+        "baseline": "first_dated_visit"
+      }
+    },
+    "incident_dementia": {
+      "label": "Incident dementia",
+      "roles": [
+        "outcome"
+      ],
+      "type": "time_to_event",
+      "derivation": {
+        "kind": "time_to_event",
+        "source": "visits",
+        "status": "stage",
+        "levels": [
+          "normal",
+          "mild",
+          "dementia",
+          "other_dementia"
+        ],
+        "at_risk_at_baseline": [
+          "normal",
+          "mild"
+        ],
+        "event": [
+          "dementia"
+        ],
+        "censor": [
+          "other_dementia"
+        ],
+        "require_followup": true
+      }
+    }
+  },
+  "outcomes": {
+    "plaque_density": {
+      "model": "ols",
+      "effect_scale": "difference",
+      "covariate_sets": {
+        "default": [
+          "sex",
+          "age_at_death",
+          "site"
+        ],
+        "minimal": [
+          "site"
+        ]
+      }
+    },
+    "tangle_density": {
+      "model": "ols",
+      "effect_scale": "difference",
+      "covariate_sets": {
+        "default": [
+          "sex",
+          "age_at_death",
+          "site"
+        ],
+        "minimal": [
+          "site"
+        ]
+      }
+    },
+    "infarct": {
+      "model": "logistic",
+      "effect_scale": "log OR",
+      "covariate_sets": {
+        "default": [
+          "sex",
+          "age_at_death",
+          "site"
+        ],
+        "minimal": [
+          "site"
+        ]
+      }
+    },
+    "vessel_grade": {
+      "model": "ordinal_logistic",
+      "effect_scale": "log cumulative OR (higher grade)",
+      "covariate_sets": {
+        "default": [
+          "sex",
+          "age_at_death",
+          "site"
+        ],
+        "minimal": [
+          "site"
+        ]
+      }
+    },
+    "memory_slope": {
+      "model": "lmm_slope",
+      "effect_scale": "difference in annual rate of change",
+      "covariate_sets": {
+        "default": [
+          "sex",
+          "age_entry",
+          "site"
+        ],
+        "minimal": [
+          "site"
+        ]
+      }
+    },
+    "incident_dementia": {
+      "model": "cox",
+      "effect_scale": "log HR",
+      "covariate_sets": {
+        "default": [
+          "sex",
+          "age_entry",
+          "site"
+        ],
+        "minimal": [
+          "site"
+        ]
+      },
+      "population_note": "normal or mild at entry, with a later visit"
+    }
+  },
+  "modifiers": {
+    "sex": {
+      "variable": "sex",
+      "column": "sex",
+      "reference": "F",
+      "other": "M",
+      "interaction_label": "M minus F"
+    },
+    "e4": {
+      "variable": "e4",
+      "column": "e4",
+      "reference": "noncarrier",
+      "other": "carrier",
+      "interaction_label": "carrier minus noncarrier"
+    }
+  },
+  "panels": {
+    "proteins": {
+      "label": "Plasma protein panel at entry (log2 abundance)",
+      "file": "proteins.csv.gz",
+      "key": "participant_id",
+      "features": "^PX[0-9]{3}$",
+      "contrast": "per log2 unit",
+      "outcome": {
+        "model": "ols",
+        "effect_scale": "difference in log2 abundance",
+        "covariate_sets": {
+          "default": [
+            "sex",
+            "age_entry",
+            "site"
+          ],
+          "minimal": [
+            "site"
+          ]
+        }
+      }
+    }
+  }
+}

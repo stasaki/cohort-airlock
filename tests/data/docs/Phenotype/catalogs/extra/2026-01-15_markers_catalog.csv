@@ -1,0 +1,3 @@
+variable,description,type,n_nonmissing
+tau_a,Tau marker A (pg/mL),numeric,60
+tau_b,Tau marker B (pg/mL),numeric,50

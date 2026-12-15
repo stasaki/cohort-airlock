@@ -1,0 +1,6 @@
+version: "0.1.0"
+inputs: {exposure: continuous, outcome: continuous, covariates: true, mediator: false}
+outputs: [effect, se, statistic]
+allowed_combinations:
+  - {psi: huber}
+  - {psi: bisquare}

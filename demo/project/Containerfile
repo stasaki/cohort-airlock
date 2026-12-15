@@ -1,0 +1,4 @@
+# Runner image of the demo project: R with its recommended packages (survival, MASS, nlme, Matrix), which is
+# enough for the demo's analyses. `lab build airlock-demo` builds it, and the agent image on top of it.
+FROM docker.io/rocker/r-ver:4.4.2
+WORKDIR /code

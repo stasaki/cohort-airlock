@@ -1,0 +1,10 @@
+# Data/meta/docs.txt: documentation airlock-stats returns word for word with read_doc (codebooks, catalogs, READMEs).
+# One pattern per line, relative to Data, then a short label that tells agents what the files are.
+# * matches within one folder level only; ** and .. are not allowed. Edits apply without a restart.
+# List only files you have looked at: no rows of individual data, no example values, no min/max.
+# Files that contain anything that looks like a sample ID are refused anyway (strict check).
+#
+# Use a pattern that cannot match other files: ????????  is exactly 8 characters (a date).
+
+Phenotype/catalogs/*/*_catalog.csv   Phenotype variables: one catalog per .rds, describing its columns
+*/*/README.md                        Dataset READMEs

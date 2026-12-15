@@ -1,0 +1,38 @@
+# Runner image for this project: everything the analysis code needs, and nothing else.
+# It lives in the project folder so the environment is published together with the code.
+# `lab.sh build <project>` builds it, plus an agent image on top of it (same environment).
+#
+# The runner has no network at run time, so install every package here, and pin versions.
+# Data is mounted at /data (read-only) with /data/projects/<project> writable (except its data/),
+# Resource at /resource (read-only), and the code at /code (read-only).
+
+# Write the registry (docker.io/...): Podman asks which registry to use for short names.
+FROM docker.io/rocker/r-ver:4.4.2
+# rocker/r-ver pins CRAN to a dated snapshot, so package versions stay fixed.
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3 python3-pip git libcurl4-openssl-dev libssl-dev libxml2-dev zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# R packages (Bioconductor's are pinned by the R version).
+RUN R -q -e 'install.packages(c("remotes", "BiocManager")); \
+             BiocManager::install(c("SummarizedExperiment", "GenomicRanges", "GenomeInfoDb", "S4Vectors"), update = FALSE)'
+
+# Packages from a private GitHub repository: set GITHUB_TOKEN_FILE in config/site.env (a read-only token).
+# lab.sh build passes it as a build secret, so it is not stored in the image. Other tokens (e.g. for model weights
+# that need a login) go in LAB_BUILD_SECRETS the same way. The runner has no network, so download such weights
+# here, into a folder inside the image, and point the tool at it at run time.
+# RUN --mount=type=secret,id=github_token \
+#     GITHUB_PAT="$(cat /run/secrets/github_token)" \
+#     R -q -e 'remotes::install_github("OWNER/REPO", upgrade = "never")'
+
+# For omics .rds files, any writer can create a companion .stats/ folder on the real-data side.
+# See docs/omics-sidecar.md for the JSON and compressed TSV formats.
+
+# Python packages (pin versions):
+# RUN python3 -m pip install --no-cache-dir --break-system-packages pandas==3.1.0
+
+# For GPU tools (e.g. tensorQTL), start from a CUDA image instead, for example
+# FROM docker.io/nvidia/cuda:12.4.1-runtime-ubuntu22.04, and run with: lab.sh run <project> --gpus 0 -- ...
+
+WORKDIR /code

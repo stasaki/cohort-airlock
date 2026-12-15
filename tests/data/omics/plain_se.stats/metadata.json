@@ -1,0 +1,37 @@
+{
+  "format_version": 1,
+  "written_by": "stOmics 0.1.0",
+  "written_at": "2026-11-26T20:28:11+0000",
+  "source": {
+    "file": "plain_se.rds",
+    "size": 516,
+    "mtime": 1795724891.00075,
+    "sha256": "8c7e00440e520bc772eb01fceed611e813db6af2b78958eff926cdd133bb0504"
+  },
+  "class": "SummarizedExperiment",
+  "assay_name": "counts",
+  "assays": [
+    "counts"
+  ],
+  "n_features": 8,
+  "n_samples": 6,
+  "n_individuals": null,
+  "strict_check": {
+    "passed": false,
+    "message": "Missing required metadata fields: \"dataset_id\", \"label\", \"description\",\n\"version\", \"platform\", \"type\", \"tissue\", \"sample_type\", \"genome\",\n\"feature_id_type\", and \"data_type\""
+  },
+  "metadata": {
+    "fields": {},
+    "other": {}
+  },
+  "values": {
+    "missing_rate": 0,
+    "mean": 14.9166666666667,
+    "sd": 4.14540675484573,
+    "p5": 8.35,
+    "p25": 12,
+    "p50": 15.5,
+    "p75": 18,
+    "p95": 20
+  }
+}

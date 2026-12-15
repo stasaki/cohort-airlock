@@ -1,0 +1,13 @@
+# Build context is the repository root; the image needs only airlock_core/, config/profiles/ and airlock-stats/.
+.git
+**/__pycache__
+**/.pytest_cache
+tests/
+docs/
+demo/
+runner/
+config/*.env
+method-sdk/
+method-drafts/
+.venv/
+method-audits/

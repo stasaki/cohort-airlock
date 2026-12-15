@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Association question registry",
+  "type": "object",
+  "properties": {
+    "cohort": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+        "label": {"type": "string", "minLength": 1},
+        "registry_version": {"type": "string", "minLength": 1}
+      },
+      "required": ["id", "label", "registry_version"],
+      "additionalProperties": false
+    },
+    "sources": {"type": "object", "additionalProperties": {"$ref": "#/$defs/source"}, "minProperties": 1},
+    "base_population": {"$ref": "#/$defs/population"},
+    "populations": {"type": "object", "additionalProperties": {"$ref": "#/$defs/population"}, "required": ["all"]},
+    "population_template": {"type": "string", "pattern": "\\{label\\}"},
+    "pilot_qc": {
+      "type": "object",
+      "properties": {
+        "x": {"type": "string"},
+        "outcomes": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true}
+      },
+      "required": ["x", "outcomes"],
+      "additionalProperties": false
+    },
+    "variables": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/variable"},
+      "propertyNames": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+      "minProperties": 1
+    },
+    "outcomes": {"type": "object", "additionalProperties": {"$ref": "#/$defs/outcome"}, "minProperties": 1},
+    "modifiers": {"type": "object", "additionalProperties": {"$ref": "#/$defs/modifier"}},
+    "panels": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/panel"},
+      "propertyNames": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"}
+    }
+  },
+  "required": [
+    "cohort",
+    "sources",
+    "base_population",
+    "populations",
+    "population_template",
+    "variables",
+    "outcomes",
+    "modifiers"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "panel": {
+      "type": "object",
+      "properties": {
+        "label": {"type": "string", "minLength": 1},
+        "file": {"type": "string", "pattern": "^[^/\\\\]+\\.(rds|csv|tsv|csv\\.gz|tsv\\.gz)$"},
+        "key": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+        "features": {"type": "string", "minLength": 1},
+        "contrast": {"type": "string", "minLength": 1},
+        "outcome": {
+          "type": "object",
+          "properties": {
+            "model": {"const": "ols"},
+            "effect_scale": {"type": "string", "minLength": 1},
+            "covariate_sets": {"$ref": "#/$defs/outcome/properties/covariate_sets"}
+          },
+          "required": ["model", "effect_scale", "covariate_sets"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["label", "file", "key", "features", "contrast", "outcome"],
+      "additionalProperties": false
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "file": {"type": "string", "pattern": "^[^/\\\\]+\\.rds$"},
+            "key": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "label": {"type": "string", "minLength": 1},
+            "grain": {"const": "person"}
+          },
+          "required": ["file", "key", "label", "grain"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "file": {"type": "string", "pattern": "^[^/\\\\]+\\.rds$"},
+            "key": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "label": {"type": "string", "minLength": 1},
+            "grain": {"const": "visit"},
+            "time": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"}
+          },
+          "required": ["file", "key", "label", "grain", "time"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "population": {
+      "type": "object",
+      "properties": {
+        "label": {"type": "string", "minLength": 1},
+        "filter": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "column": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+              "in": {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1},
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            },
+            "required": ["column", "in"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["label", "filter"],
+      "additionalProperties": false
+    },
+    "variable": {
+      "type": "object",
+      "properties": {
+        "label": {"type": "string", "minLength": 1},
+        "roles": {
+          "type": "array",
+          "items": {"enum": ["exposure", "outcome", "covariate"]},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "type": {"enum": ["continuous", "binary", "ordinal", "categorical", "time_to_event"]},
+        "derivation": {"$ref": "#/$defs/derivation"},
+        "contrast": {"type": "string", "minLength": 1}
+      },
+      "required": ["label", "roles", "type", "derivation"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"roles": {"contains": {"const": "exposure"}}}},
+          "then": {"required": ["contrast"]}
+        }
+      ]
+    },
+    "derivation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const": "numeric"},
+            "source": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "column": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"}
+          },
+          "required": ["kind", "source", "column"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const": "binary_levels"},
+            "source": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "column": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "levels": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["kind", "source", "column", "levels"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const": "map"},
+            "source": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "column": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "levels": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true,
+              "minItems": 1
+            },
+            "map": {"type": "object", "additionalProperties": {"type": ["integer", "null"]}}
+          },
+          "required": ["kind", "source", "column", "levels", "map"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const": "ordinal"},
+            "source": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "column": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "levels": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true,
+              "minItems": 1
+            }
+          },
+          "required": ["kind", "source", "column", "levels"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const": "factor"},
+            "source": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "column": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "levels": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true,
+              "minItems": 1
+            },
+            "drop_if_single_level": {"type": "boolean"}
+          },
+          "required": ["kind", "source", "column", "levels"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const": "slope"},
+            "source": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "value": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "baseline": {"const": "first_dated_visit"}
+          },
+          "required": ["kind", "source", "value", "baseline"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const": "time_to_event"},
+            "source": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "status": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "levels": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true,
+              "minItems": 1
+            },
+            "at_risk_at_baseline": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true,
+              "minItems": 1
+            },
+            "event": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true,
+              "minItems": 1
+            },
+            "censor": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+            "require_followup": {"type": "boolean"}
+          },
+          "required": [
+            "kind",
+            "source",
+            "status",
+            "levels",
+            "at_risk_at_baseline",
+            "event",
+            "censor",
+            "require_followup"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "outcome": {
+      "type": "object",
+      "properties": {
+        "model": {"enum": ["ols", "ordinal_logistic", "logistic", "lmm_slope", "cox"]},
+        "effect_scale": {"type": "string", "minLength": 1},
+        "covariate_sets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+            "uniqueItems": true
+          },
+          "required": ["default"]
+        },
+        "population_note": {"type": "string", "minLength": 1}
+      },
+      "required": ["model", "effect_scale", "covariate_sets"],
+      "additionalProperties": false
+    },
+    "modifier": {
+      "type": "object",
+      "properties": {
+        "variable": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+        "column": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._]*$"},
+        "reference": {"type": "string", "minLength": 1},
+        "other": {"type": "string", "minLength": 1},
+        "interaction_label": {"type": "string", "minLength": 1},
+        "not_applicable_reason": {"type": "string", "minLength": 1},
+        "not_applicable_with": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
+      },
+      "required": ["variable", "column", "reference", "other", "interaction_label"],
+      "additionalProperties": false
+    }
+  }
+}

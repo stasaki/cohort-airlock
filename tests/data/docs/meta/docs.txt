@@ -1,0 +1,4 @@
+# Allowlisted docs (dummy): pattern relative to Data, then a label
+Phenotype/catalogs/*/*_catalog.csv   Phenotype variables: one catalog per .rds
+*/*/README.md                        Dataset READMEs
+../outside.txt                       ignored: escapes Data

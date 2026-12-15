@@ -1,0 +1,51 @@
+name: Publish concept films
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Assemble the player and verify the release videos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir _site
+          cp docs/films/index.html docs/assets/cohort-airlock-poster.jpg _site/
+          gh release download concept-films-v1 --repo "$GITHUB_REPOSITORY" --dir _site \
+            --pattern cohort-airlock-90s.mp4 --pattern cohort-airlock-world.mp4
+          cd _site
+          sha256sum -c - <<'EOF'
+          38c33a085da115480570864c262e75e7ab64b899ff2ded3417a3c1c426e44bdf  cohort-airlock-90s.mp4
+          cc63f083661f7d2bf2cb56ab8ce476759848e8fc7107ff4353533fcdeb7d5531  cohort-airlock-world.mp4
+          EOF
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

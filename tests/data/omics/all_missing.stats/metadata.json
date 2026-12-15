@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "written_by": "stOmics 0.1.0",
+  "written_at": "2026-11-26T20:28:11+0000",
+  "source": {
+    "file": "all_missing.rds",
+    "size": 574,
+    "mtime": 1795724891.25977,
+    "sha256": "0005f2cf93df193c3e83381a315af7a595b0ad669fe195419c758c29c4cd0123"
+  },
+  "class": "SummarizedExperiment",
+  "assay_name": "data",
+  "assays": [
+    "data"
+  ],
+  "n_features": 5,
+  "n_samples": 4,
+  "n_individuals": 4,
+  "strict_check": {
+    "passed": false,
+    "message": "Missing required metadata fields: \"label\", \"description\", \"version\",\n\"platform\", \"type\", \"tissue\", \"sample_type\", \"genome\", \"feature_id_type\", and\n\"data_type\""
+  },
+  "metadata": {
+    "fields": {
+      "dataset_id": "dummy_all_missing",
+      "n_batches": 2,
+      "scale": 0.25,
+      "normalized": false
+    },
+    "other": {
+      "qc_version": "logical (length 1)",
+      "thresholds": "numeric (length 3)"
+    }
+  },
+  "values": {
+    "missing_rate": 1
+  }
+}

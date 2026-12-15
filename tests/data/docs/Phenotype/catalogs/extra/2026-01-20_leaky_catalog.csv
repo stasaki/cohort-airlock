@@ -1,0 +1,2 @@
+variable,description,type,n_nonmissing
+tau_x,Tau measure; example subject GTX-0003,numeric,10

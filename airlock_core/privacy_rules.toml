@@ -1,0 +1,43 @@
+# Base column rules for files that leave the real-data side (read_summary, read_doc and the export).
+# Generic rules after HIPAA Safe Harbor, with common column names. Add a cohort's own variable names in a
+# profile (PRIVACY_PROFILE, e.g. config/profiles/radc-rosmap/privacy_rules.toml): lists there are added
+# to these, and a single value (max, min_rows, ...) replaces the one here. See docs/configuration.md.
+# A file that breaks a rule is refused, not rewritten; fix the script that writes it.
+# Check which rules your IRB or data use agreement actually requires.
+#
+# Column names are matched ignoring case and separators (Age_Death == age_death == agedeath).
+# Only exact column names are matched, so summaries such as "mean_age" are not affected.
+# Edits apply immediately; no restart is needed.
+
+[age]
+# HIPAA Safe Harbor: ages over 89 must be grouped into a single "90+" category.
+max = 89
+columns = ["age", "age_death", "age_at_death", "age_at_visit", "age_at_onset", "age_at_diagnosis", "age_baseline"]
+
+[year_only]
+# Dates must be reduced to the year (YYYY).
+columns = ["date", "dob", "birth_date", "date_of_birth", "visit_date", "death_date", "date_of_death"]
+
+[forbidden]
+# Columns that must never be output (geography smaller than a state, etc.).
+columns = ["zip", "zipcode", "zip_code", "postal_code", "address", "street", "city", "county"]
+
+[row_level]
+# Tables that look like one row per person are refused (write those to processed/, not summary/):
+# at least min_rows rows, at least min_person_columns columns about a person, and no statistic column.
+# Columns about a person: the [age] and [year_only] columns, or a column name with a part in `person`.
+# A statistic column has a part in `stats` (mean_age, n_cases, p.value, logFC).
+# Column names are split into parts at separators and camelCase (AgeAtDeath -> age, at, death).
+# Words of 4+ letters in `person` also match inside a part (apoe4, education_years); shorter ones only whole (sex, dx).
+# Phenotype names are left out on purpose: correlation tables between phenotypes would look per-person.
+# This is a heuristic for accidents. A per-person table with only one such column, or one with a column
+# named like a statistic, still passes.
+min_rows = 10
+min_person_columns = 2
+person = ["age", "sex", "gender", "race", "ethnicity", "hispanic", "education", "apoe", "bmi", "weight", "height",
+          "smoking", "dx", "diagnosis"]
+stats = ["n", "count", "counts", "freq", "frequency", "pct", "percent", "prop", "proportion", "rate", "ratio",
+         "mean", "avg", "average", "median", "sd", "se", "sem", "var", "iqr", "min", "max", "sum",
+         "beta", "coef", "estimate", "est", "effect", "fc", "logfc", "or", "hr", "rr", "ci", "lower", "upper",
+         "p", "pval", "pvalue", "padj", "fdr", "q", "qval", "stat", "statistic", "t", "z", "chisq", "df",
+         "r", "r2", "rsq", "rho", "cor", "corr", "auc", "predicted", "fitted"]

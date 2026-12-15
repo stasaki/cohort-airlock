@@ -1,0 +1,2 @@
+# Documents agents may read word for word with read_doc (pattern relative to Data, then a label)
+*/*/README.md   Dataset README (codebook)

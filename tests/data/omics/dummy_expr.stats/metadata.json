@@ -1,0 +1,53 @@
+{
+  "format_version": 1,
+  "written_by": "stOmics 0.1.0",
+  "written_at": "2026-11-26T20:28:10+0000",
+  "source": {
+    "file": "dummy_expr.rds",
+    "size": 2143,
+    "mtime": 1795724890.88118,
+    "sha256": "0571691ccad0658346b873a366a020db3a559ebb0cddca2813119d1178951d8f"
+  },
+  "class": "RangedSummarizedExperiment",
+  "assay_name": "data",
+  "assays": [
+    "data"
+  ],
+  "n_features": 30,
+  "n_samples": 12,
+  "n_individuals": 10,
+  "strict_check": {
+    "passed": true,
+    "gene_ids": true
+  },
+  "metadata": {
+    "fields": {
+      "dataset_id": "dummy_bulkrnaseq_dlpfc",
+      "label": "Dummy RNA-seq",
+      "description": "Synthetic data for cohort-airlock tests",
+      "version": "1.0",
+      "platform": "Bulk RNA Sequencing (Bulk RNA-seq)",
+      "type": "transcriptomics",
+      "tissue": "DLPFC",
+      "sample_type": "postmortem",
+      "genome": "hg38",
+      "feature_id_type": "Ensembl",
+      "data_type": "counts",
+      "batch_var": "batch",
+      "excluded": "GTX-0011_dlpfc"
+    },
+    "other": {
+      "cluster_assignments": "data.frame (3 x 1)"
+    }
+  },
+  "values": {
+    "missing_rate": 0.00277777777777778,
+    "mean": 40.2841225626741,
+    "sd": 6.61828757633249,
+    "p5": 29,
+    "p25": 36,
+    "p50": 40,
+    "p75": 44,
+    "p95": 52
+  }
+}

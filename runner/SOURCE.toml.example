@@ -1,0 +1,17 @@
+# One per dataset folder in Resource, e.g. Resource/genome/GRCh38/gencode_v44/SOURCE.toml.
+# It covers every file below that folder. `lab.sh resources` lists these (for methods sections).
+#
+# Resource is only for data anyone can download without an application, and things built from it
+# (e.g. a STAR index of a public genome). Data that needs an application (dbGaP, EGA, UK Biobank,
+# GTEx individual-level) goes in Data, even when it is called "public". So does anything built from
+# your own cohort (e.g. cohort allele frequencies).
+
+name = "GENCODE"
+version = "v44"
+url = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_44/"
+downloaded = 2026-11-11
+access = "open"           # required: lab.sh claude refuses to start if a file is not covered by this
+
+# For things you built from public data:
+# built_from = "GRCh38.primary_assembly.genome.fa (Resource/genome/GRCh38/gencode_v44)"
+# built_with = "STAR 2.7.11b --runMode genomeGenerate --sjdbOverhang 100"

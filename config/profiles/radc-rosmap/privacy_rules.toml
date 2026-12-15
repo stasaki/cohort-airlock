@@ -1,0 +1,13 @@
+# Example cohort profile: variable names used in RADC (ROS/MAP) phenotype files.
+# Use it on top of the base rules: PRIVACY_PROFILE=/app/profiles/radc-rosmap/privacy_rules.toml in the
+# airlock-stats image (or a copy of your own). Only names are added here; the thresholds stay those of the base
+# file (airlock_core/privacy_rules.toml). Lists are added to the base lists.
+
+[age]
+# baseline age and age at first AD diagnosis
+columns = ["age_bl", "age_first_ad_dx"]
+
+[row_level]
+# msex: sex; educ: years of education; spanish: Hispanic ethnicity; cogdx: final clinical diagnosis;
+# pmi: post-mortem interval
+person = ["msex", "educ", "spanish", "cogdx", "pmi"]
